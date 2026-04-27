@@ -21,8 +21,6 @@ const { images, category = 'Gallery' } = Astro.props;
       <button class="turn-btn" id="next-btn" type="button" aria-label="Next">next →</button>
     </div>
 
-    <p class="page-num" aria-hidden="true">i</p>
-
   </div>
 </BookPage>
 
@@ -144,11 +142,6 @@ const { images, category = 'Gallery' } = Astro.props;
   }
   .turn-btn:hover   { background: var(--gold); color: #f5efe2; border-color: var(--gold); }
   .turn-btn:disabled { opacity: 0.3; pointer-events: none; }
-
-  .page-num {
-    font-size: 0.6rem; font-style: italic; color: var(--tan);
-    letter-spacing: 0.1em; text-align: right; flex-shrink: 0; padding-top: 0.4rem;
-  }
 
   @media (prefers-reduced-motion: reduce) {
     :global(.gallery-img), .turn-btn { transition: none; }

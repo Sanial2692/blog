@@ -78,9 +78,6 @@ import BookPage from '../components/BookPage.astro';
             <div class="address-line medium"></div>
           </div>
         </div>
-
-        <!-- Page number -->
-        <p class="page-num" aria-hidden="true">i</p>
       </div>
 
     </div>
@@ -247,11 +244,6 @@ import BookPage from '../components/BookPage.astro';
   .address-line.short  { width: 50%; }
   .address-line.medium { width: 70%; }
   .address-line.long   { width: 90%; }
-
-  .page-num {
-    font-size: 0.6rem; font-style: italic; color: var(--tan);
-    letter-spacing: 0.1em; text-align: right; flex-shrink: 0;
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .postcard-link { transition: none; }
