@@ -1,0 +1,63 @@
+---
+// Orrery.astro
+// Large decorative orrery — ~2/3 visible, overflowing top-right.
+// Big circle is static. Cross + small tangent circle spin via JS RAF.
+// Hover eases speed from 25°/s down to 6°/s smoothly.
+---
+
+<div class="orrery-wrap" id="orrery-wrap" aria-hidden="true">
+  <svg class="orrery-svg" viewBox="0 0 1000 1000" focusable="false">
+
+    <!-- Static outer rings -->
+    <circle cx="500" cy="500" r="400" fill="none" stroke="currentColor" stroke-width="4"   opacity="0.75"/>
+    <circle cx="500" cy="500" r="368" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.22"/>
+
+    <!-- Spinner: cross + small circle, rotated around (500,500) by JS -->
+    <g id="orrery-spinner">
+      <line x1="-160" y1="500" x2="1120" y2="500" stroke="currentColor" stroke-width="3"   opacity="0.82"/>
+      <line x1="500"  y1="-80" x2="500"  y2="1080" stroke="currentColor" stroke-width="3"   opacity="0.82"/>
+      <circle cx="-15" cy="500" r="115" fill="none" stroke="currentColor" stroke-width="3.5" opacity="0.90"/>
+    </g>
+
+    <!-- Dot at short right arm tip -->
+    <circle cx="1110" cy="500" r="14" fill="currentColor" opacity="0.45"/>
+
+  </svg>
+</div>
+
+<script>
+  const spinner    = document.getElementById('orrery-spinner') as SVGGElement | null;
+  const orreryWrap = document.getElementById('orrery-wrap')    as HTMLElement | null;
+
+  if (spinner && orreryWrap) {
+    const NORMAL = 25;
+    const SLOW   = 6;
+    const LERP   = 0.06;
+
+    let target = NORMAL;
+    let speed  = NORMAL;
+    let angle  = 0;
+    let last   = performance.now();
+    let rafId: number;
+
+    orreryWrap.addEventListener('mouseenter', () => { target = SLOW; });
+    orreryWrap.addEventListener('mouseleave', () => { target = NORMAL; });
+
+    const tick = (ts: number) => {
+      const dt = Math.min((ts - last) / 1000, 0.1);
+      last   = ts;
+      speed += (target - speed) * LERP;
+      angle  = (angle + speed * dt) % 360;
+      spinner.setAttribute('transform', `rotate(${angle}, 500, 500)`);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    // Cancel before swap, restart after — element persists so the script never re-runs
+    document.addEventListener('astro:before-swap', () => cancelAnimationFrame(rafId));
+    document.addEventListener('astro:after-swap',  () => { last = performance.now(); rafId = requestAnimationFrame(tick); });
+  }
+</script>
+
+<!-- Styles live in global.css -->

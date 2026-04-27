@@ -1,0 +1,26 @@
+---
+import { STAR_POINTS } from '../lib/star';
+
+interface Props {
+  href:    string;
+  label:   string;
+  left:    string;
+  threadH: string;
+}
+
+const { href, label, left, threadH } = Astro.props;
+---
+
+<a
+  class="star-link"
+  href={href}
+  style={`left:${left}; --thread-h:${threadH}`}
+>
+  <div class="star-thread" style={`height:${threadH}`}></div>
+  <div class="star-body" aria-hidden="true">
+    <svg class="star-svg" viewBox="0 0 60 60" focusable="false">
+      <polygon points={STAR_POINTS} fill="currentColor"/>
+    </svg>
+  </div>
+  <span class="star-label">{label}</span>
+</a>

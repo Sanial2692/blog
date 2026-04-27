@@ -1,0 +1,142 @@
+---
+import Layout   from '../../layouts/Layout.astro';
+import BookPage from '../../components/BookPage.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { slug: 'diary' } },
+    { params: { slug: 'design'  } },
+    { params: { slug: 'dev'    } },
+    { params: { slug: 'music'   } },
+  ];
+}
+
+const { slug } = Astro.params;
+
+const data: Record<string, { topic: string; posts: { title: string; date: string; readingTime: string; href: string }[] }> = {
+ diary: {
+    topic: 'Diary',
+    posts: [
+      { title: 'WIP',    date: 'April 2026',    readingTime: '1 min', href: '/writing/diary/wip' },
+    ],
+  },
+  design: {
+    topic: 'Design',
+    posts: [
+      { title: 'WIP',    date: 'April 2026',    readingTime: '1 min', href: '/writing/design/wip' },
+    ],
+  },
+  dev: {
+    topic: 'Dev',
+    posts: [
+      { title: 'WIP',    date: 'April 2026',    readingTime: '1 min', href: '/writing/dev/wip' },
+    ],
+  },
+  music: {
+    topic: 'Music',
+    posts: [
+      { title: 'WIP',    date: 'April 2026',    readingTime: '1 min', href: '/writing/music/wip' },
+    ],
+  },
+};
+
+const section = data[slug];
+---
+
+<Layout title={section.topic}>
+  <BookPage backHref="/writing" backLabel="Back to writing">
+    <div class="page-content">
+
+      <div class="page-header">
+        <span class="page-category">{section.topic}</span>
+        <span class="page-meta">{section.posts.length} {section.posts.length === 1 ? 'article' : 'articles'}</span>
+      </div>
+
+      <ul class="post-list" role="list">
+        {section.posts.map((post, i) => (
+          <li class="post-item">
+            <a class="post-link" href={post.href}>
+              <span class="post-num">0{i + 1}</span>
+              <span class="post-body">
+                <span class="post-title">{post.title}</span>
+                <span class="post-meta-row">
+                  <span class="post-date">{post.date}</span>
+                  <span class="post-time">{post.readingTime} read</span>
+                </span>
+              </span>
+              <span class="post-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <p class="page-num" aria-hidden="true">i</p>
+    </div>
+  </BookPage>
+</Layout>
+
+<style>
+  .page-content {
+    position: relative; z-index: 1;
+    padding: 3rem 3rem 2rem 7rem;
+    flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none;
+    display: flex; flex-direction: column;
+  }
+  .page-content::-webkit-scrollbar { display: none; }
+
+  .page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 2.5rem; flex-shrink: 0;
+  }
+  .page-category {
+    font-size: clamp(0.55rem, 0.8vw, 0.7rem);
+    letter-spacing: 0.3em; text-transform: uppercase; color: var(--tan);
+  }
+  .page-meta {
+    font-size: clamp(0.55rem, 0.8vw, 0.7rem);
+    color: var(--tan); font-style: italic; letter-spacing: 0.08em;
+  }
+
+  .post-list { list-style: none; flex: 1; display: flex; flex-direction: column; }
+  .post-item { border-bottom: 1px solid rgba(180,160,120,0.18); }
+  .post-item:first-child { border-top: 1px solid rgba(180,160,120,0.18); }
+
+  .post-link {
+    display: flex; align-items: center; gap: 1.2rem;
+    padding: 1.4rem 0; width: 100%;
+    text-decoration: none; color: inherit;
+    transition: background 0.15s ease;
+  }
+  .post-link:hover { background: rgba(184,146,58,0.04); }
+  .post-link:hover .post-arrow { opacity: 1; transform: translateX(0.3rem); }
+
+  .post-num {
+    font-size: clamp(0.55rem, 0.75vw, 0.7rem);
+    color: var(--tan); letter-spacing: 0.1em;
+    flex-shrink: 0; width: 1.8rem; text-align: right;
+  }
+  .post-body { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
+  .post-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 1.5vw, 1.35rem);
+    font-weight: 400; font-style: italic; color: #3a2e1a; line-height: 1.2;
+  }
+  .post-meta-row {
+    display: flex; gap: 1rem;
+    font-size: clamp(0.5rem, 0.68vw, 0.62rem);
+    color: var(--tan); letter-spacing: 0.08em;
+  }
+  .post-arrow {
+    font-size: 0.8rem; color: var(--gold);
+    opacity: 0; flex-shrink: 0;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .page-num {
+    font-size: 0.65rem; font-style: italic; color: var(--tan);
+    letter-spacing: 0.1em; text-align: right; margin-top: auto; padding-top: 1rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-link, .post-arrow { transition: none; }
+  }
+</style>
