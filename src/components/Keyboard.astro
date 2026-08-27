@@ -37,7 +37,9 @@ const rows: [string, string][][] = [
     background: none; border: 1px solid var(--phos-dim); cursor: pointer;
     transition: box-shadow 0.1s, border-color 0.1s, background 0.1s;
   }
-  @media (max-width: 520px) { .keyboard { padding-top: 8px; } }
+  /* Below this width the on-screen keyboard is decorative weight the
+     screen can't spare, and every phone already has a real one. */
+  @media (max-width: 640px) { .keyboard { display: none; } }
 </style>
 
 <style is:global>

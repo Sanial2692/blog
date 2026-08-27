@@ -4,10 +4,11 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props { sections: CollectionEntry<'sections'>[]; }
 const { sections } = Astro.props;
+const base = import.meta.env.BASE_URL;
 ---
 <div class="files" id="files">
   {sections.map((s) => (
-    <a class="file" href={`/${s.id}`} data-open={s.data.command}>
+    <a class="file" href={`${base}${s.id}`} data-open={s.data.command}>
       <span class="name">{s.data.label}</span>
       <FolderIcon />
     </a>
@@ -38,4 +39,28 @@ const { sections } = Astro.props;
     stroke: var(--phos); filter: drop-shadow(0 0 5px rgba(59, 255, 125, 0.6));
   }
   .file:hover :global(.back), .file:focus-visible :global(.back) { stroke: var(--phos-dim); }
+
+  /* Below this width a grid of icons is too small to tap accurately.
+     Swap to a stacked, full-width list — same breakpoint as the keyboard
+     disappearing, so the two changes read as one "mobile mode". */
+  @media (max-width: 640px) {
+    .files {
+      display: flex; flex-direction: column; gap: 0; padding: 2px;
+    }
+    .file {
+      flex-direction: row; align-items: center; gap: 14px;
+      width: 100%; padding: 14px 6px;
+      border-bottom: 1px solid var(--phos-ghost);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .file :global(svg) { width: 34px; max-width: 34px; flex: 0 0 auto; }
+    .name { font-size: 13px; }
+    /* there's no hover on a touchscreen — :active gives the tap feedback instead */
+    .file:active { background: rgba(59, 255, 125, 0.06); }
+    .file:active .name { color: var(--phos-hot); text-shadow: var(--glow); }
+    .file:active :global(.front) {
+      stroke: var(--phos); filter: drop-shadow(0 0 5px rgba(59, 255, 125, 0.6));
+    }
+    .file:active :global(.back) { stroke: var(--phos-dim); }
+  }
 </style>

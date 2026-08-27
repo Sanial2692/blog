@@ -6,11 +6,12 @@ const posts = (await getCollection('posts', ({ data }) => !data.draft))
 
 const fmt = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+const base = import.meta.env.BASE_URL;
 ---
 <ul class="index">
   {posts.map((p) => (
     <li>
-      <a href={`/posts/${p.id}`} data-open={`posts/${p.id}.md`}>
+      <a href={`${base}posts/${p.id}`} data-open={`posts/${p.id}.md`}>
         <span class="t">{p.data.title}</span>
         <span class="d">{fmt(p.data.date)} — {p.data.minutes} min</span>
       </a>
@@ -25,7 +26,13 @@ const fmt = (d: Date) =>
     border-left: 2px solid var(--phos-ghost); text-decoration: none; color: var(--amber);
     transition: border-color 0.15s, background 0.15s;
   }
-  a:hover, a:focus-visible { border-left-color: var(--phos); background: rgba(59, 255, 125, 0.04); }
+  a:hover, a:focus-visible, a:active {
+    border-left-color: var(--phos); background: rgba(59, 255, 125, 0.04);
+  }
   .t { display: block; font-size: 13px; color: var(--phos-hot); }
   .d { font-size: 11px; color: var(--phos-dim); }
+
+  @media (max-width: 640px) {
+    a { padding: 12px 10px; }
+  }
 </style>
