@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import Base from '../layouts/Base.astro';
+import Screen from '../components/Screen.astro';
+import Keyboard from '../components/Keyboard.astro';
+import PostIndex from '../components/PostIndex.astro';
+
+export const getStaticPaths = (async () => {
+  const sections = await getCollection('sections');
+  return sections.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<Base title={`SANIAL // ${entry.data.command}`}>
+  <Screen state={entry.data.command} command={entry.data.command} endHref="/" endLabel="&lt; INDEX">
+    <article class="static-article prose">
+      <h1>{entry.data.command}</h1>
+      <p class="meta">{entry.data.meta}</p>
+      <Content />
+      {entry.data.list === 'posts' && <PostIndex />}
+    </article>
+  </Screen>
+  <Keyboard />
+</Base>
+
+<style is:global>
+  .static-article {
+    position: absolute; inset: 0; overflow: auto;
+    padding: 8px 10px 20px;
+    scrollbar-width: thin; scrollbar-color: var(--phos-ghost) transparent;
+  }
+  .static-article .meta { font-size: 11px; color: var(--phos-dim); margin-bottom: 14px; }
+</style>

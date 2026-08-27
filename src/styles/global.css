@@ -1,282 +1,100 @@
-/* ── Reset ── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* ============================================================
+   Design tokens + everything that has to be global.
+   Component-specific rules live in each .astro <style> block.
+   Prose rules are here on purpose: Astro's scoped styles do NOT
+   reach HTML produced by <Content />, so markdown output needs
+   global selectors.
+   ============================================================ */
 
-/* ── Tokens ── */
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
 :root {
-  --sand:      #e8e0d0;
-  --gold:      #b8923a;
-  --teal:      #2d7a6b;
-  --red:       #c0392b;
-  --crimson:   #A41814;
-  --amber:     #d4a017;
-  --tan:       #c9b99a;
-  --taskbar-h: 7vh;
-  --drop:      1.2vh;
+  --void: #020602;
+  --panel: #040c06;
+  --phos: #3bff7d;
+  --phos-dim: #1c8a42;
+  --phos-ghost: #0d3d1f;
+  --phos-hot: #d4ffe2;
+  --amber: #7dffb0;
+  --red: #ff7d7d;
+  --mono: 'Share Tech Mono', ui-monospace, 'DejaVu Sans Mono', monospace;
+  --glow: 0 0 6px rgba(59, 255, 125, 0.45);
+
+  /* Layout. The app fills the viewport and never scrolls the page:
+     only the article area inside the screen scrolls. */
+  --shell-max: 860px;   /* the readable width; full height is handled separately */
+  --term-height: clamp(84px, 12vh, 128px);
 }
 
-/* ── Base ── */
-html, body {
-  width: 100%; height: 100%;
-  background: var(--sand);
-  font-family: 'Cormorant Garamond', serif;
-  color: #3a2e1a;
-  overflow: hidden;
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  padding: 10px;
+  height: 100dvh;
+  overflow: hidden;          /* no page scrollbar, ever */
+  background: var(--void);
+  color: var(--phos);
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+  display: flex;
+  justify-content: center;
 }
 
-/* ── Stars ── */
-.star-link {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
+.shell {
+  width: 100%;
+  max-width: var(--shell-max);
+  height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-decoration: none;
-  cursor: pointer;
-  z-index: 2;
+  gap: 8px;
+  min-height: 0;             /* lets the screen shrink instead of overflowing */
 }
 
-.star-thread {
-  width: 1px;
-  background: rgba(184, 146, 58, 0.55);
-  transition: height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+a { color: var(--phos); text-underline-offset: 3px; }
+:focus-visible { outline: 1px dashed var(--phos); outline-offset: 4px; }
+
+/* ---- prose: styles markdown rendered through <Content /> ---- */
+.prose h1 {
+  font-size: 17px; font-weight: 400; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--phos-hot); text-shadow: var(--glow); margin: 8px 0 2px;
 }
-
-.star-link:hover .star-thread {
-  height: calc(var(--thread-h) + var(--drop));
+.prose h2 { font-size: 14px; font-weight: 400; letter-spacing: 0.16em; color: var(--phos); margin: 18px 0 6px; }
+.prose p, .prose li { font-size: 13px; line-height: 1.75; color: var(--amber); max-width: 62ch; }
+.prose p { margin: 0 0 12px; }
+.prose ul { padding-left: 18px; margin: 0 0 12px; }
+.prose strong { color: var(--phos-hot); font-weight: 400; }
+.prose code {
+  color: var(--phos); background: rgba(59, 255, 125, 0.07);
+  border: 1px solid var(--phos-ghost); padding: 1px 5px; font-size: 12px;
 }
+.prose hr { border: none; border-top: 1px dashed var(--phos-ghost); margin: 14px 0; }
 
-.star-body {
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+/* gallery tiles, written as raw HTML inside gallery.md */
+.prose .tiles {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 160px));
+  gap: 10px; max-width: 900px;
 }
-
-.star-link:hover .star-body { transform: translateY(var(--drop)); }
-
-.star-svg {
-  width: clamp(2rem, 4vw, 3.75rem);
-  height: clamp(2rem, 4vw, 3.75rem);
-  color: var(--gold);
+.prose .tile {
+  border: 1px solid var(--phos-ghost); aspect-ratio: 4 / 3;
+  display: grid; place-items: center; font-size: 10px; color: var(--phos-dim);
+  background: repeating-linear-gradient(45deg, rgba(59,255,125,.05) 0 6px, transparent 6px 12px);
 }
+.prose .tile:hover { border-color: var(--phos); color: var(--phos); }
 
-.star-label {
-  font-size: clamp(0.5rem, 0.8vw, 0.75rem);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--gold);
-  text-transform: uppercase;
-  margin-top: 0.25em;
-  opacity: 0;
-  white-space: nowrap;
-  transform: translateY(var(--drop));
-  transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.star-link:hover .star-label { opacity: 1; }
-
-/* ── Taskbar (shared with Taskbar.astro) ── */
-.taskbar {
-  height: var(--taskbar-h);
-  min-height: 3.5rem;
-  display: flex;
-  align-items: stretch;
-  flex-shrink: 0;
-  z-index: 10;
-  margin-top: auto;
-}
-
-.footer-block {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding-left: 0.75vw;
-  cursor: pointer;
-  text-decoration: none;
-  flex: 0 0 10vw;
-  min-width: 0;
-  position: relative;
-  transition: flex 0.28s ease;
-  border: none;
-  font-family: inherit;
-  color: inherit;
-  background: transparent;
-}
-
-.footer-block::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  transition: background 0.2s ease;
-}
-
-.footer-block:hover::after  { background: rgba(255, 255, 255, 0.13); }
-.footer-block:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.6); outline-offset: -2px; }
-.footer-block:hover         { flex: 0 0 20vw; }
-
-.footer-block > span {
-  font-size: clamp(0.65rem, 1vw, 1rem);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
-  position: relative;
-  z-index: 1;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  white-space: nowrap;
-}
-
-.footer-block:hover > span { opacity: 1; }
-
-.footer-teal    { background: var(--teal); }
-.footer-crimson { background: var(--crimson); }
-.footer-red     { background: var(--red); }
-.footer-amber   { background: var(--amber); }
-.footer-rose    { background: #9a7060; }
-
-.footer-tan {
-  background: var(--tan);
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 1.5rem;
-}
-
-.footer-copyright {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(1rem, 0.7vw, 0.65rem);
-  letter-spacing: 0.15em;
-  color: rgba(255, 255, 255, 0.8);
-  font-style: italic;
-}
-
-/* ── Popup ── */
-.popup-wrap { position: fixed; bottom: 0; left: 0; z-index: 100; pointer-events: none; }
-
-.popup {
-  position: absolute;
-  bottom: max(var(--taskbar-h), 3.5rem);
-  left: 0;
-  pointer-events: auto;
-  background: linear-gradient(160deg, #ede6d8 0%, #e2d9c8 100%);
-  border: 1px solid rgba(184, 146, 58, 0.28);
-  border-top: 3px solid var(--teal);
-  box-shadow:
-    0.25rem -0.25rem 1.5rem rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
-  width: clamp(16rem, 22vw, 22rem);
-  min-height: 14rem;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.18s ease, visibility 0s linear 0.18s;
-}
-
-.popup.open { opacity: 1; visibility: visible; transition: opacity 0.18s ease; }
-
-.popup-titlebar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: linear-gradient(180deg, rgba(45, 122, 107, 0.18) 0%, rgba(45, 122, 107, 0.06) 100%);
-  border-bottom: 1px solid rgba(184, 146, 58, 0.15);
-  padding: 0.5em 0.65em 0.45em 0.9em;
-}
-
-.popup-titlebar-text {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--teal);
-}
-
-.popup-close {
-  background: none;
-  border: 1px solid rgba(184, 146, 58, 0.3);
-  color: var(--tan);
-  font-size: 0.68rem;
-  font-family: inherit;
-  cursor: pointer;
-  line-height: 1;
-  padding: 0.2em 0.4em;
-  border-radius: 1px;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.popup-close:hover         { color: var(--gold); border-color: var(--gold); }
-.popup-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-
-.popup-user-row {
-  display: flex;
-  align-items: center;
-  gap: 0.9em;
-  padding: 1.1em 1.1em 0.9em;
-  border-bottom: 1px solid rgba(184, 146, 58, 0.12);
-}
-
-.popup-avatar {
-  width: 3rem; height: 3rem;
-  border-radius: 2px;
-  background: var(--teal);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 1px 0.25rem rgba(0, 0, 0, 0.15);
-}
-
-.popup-avatar svg { width: 1.6rem; height: 1.6rem; }
-
-.popup-username { font-family: 'Playfair Display', serif; font-size: 1.05rem; line-height: 1.2; }
-
-.popup-username-sub {
-  display: block;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 0.72rem;
-  color: var(--tan);
-  letter-spacing: 0.1em;
-  margin-top: 0.15em;
-}
-
-.popup-body { padding: 0.9em 1.1em 1.1em; font-size: 0.8rem; line-height: 1.75; color: #5a4a2a; }
-
-.popup-links { display: flex; gap: 1em; padding: 0.65em 1.1em; border-top: 1px solid rgba(184, 146, 58, 0.12); }
-
-.popup-link {
-  font-size: 0.7rem;
-  color: var(--teal);
-  text-decoration: none;
-  letter-spacing: 0.08em;
-  transition: color 0.15s ease;
-}
-
-.popup-link:hover         { color: var(--gold); }
-.popup-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-
-/* ── Orrery ── */
-.orrery-wrap {
-  position: fixed;
-  right: -35vmin;
-  top: -20vmin;
-  width: 72vmin;
-  height: 72vmin;
-  z-index: 1;
-  color: var(--gold);
-}
-
-.orrery-svg { width: 100%; height: 100%; overflow: visible; }
-
-/* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-  .star-thread, .star-body, .star-label,
-  .footer-block, .footer-block > span,
-  .popup-close, .popup-link { transition: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* ── Freeze transitions during Astro page swap ── */
-.no-transition *,
-.no-transition *::before,
-.no-transition *::after {
-  transition: none !important;
-  animation-play-state: paused !important;
+/* Short viewports (laptops in the 720p range, phones in landscape):
+   give the space back to the screen instead of clipping the keyboard. */
+@media (max-height: 700px) {
+  :root { --term-height: clamp(58px, 9vh, 84px); }
+  body { padding: 6px; }
+  .shell { gap: 6px; }
 }

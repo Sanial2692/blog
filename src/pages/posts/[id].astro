@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Screen from '../../components/Screen.astro';
+import Keyboard from '../../components/Keyboard.astro';
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data.date;
+const stamp = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+---
+<Base title={`SANIAL // ${entry.data.title}`}>
+  <Screen state="writing.log" command={`writing.log/${entry.id}`} endHref="/writing" endLabel="&lt; WRITING">
+    <article class="static-article prose">
+      <h1>{entry.data.title}</h1>
+      <p class="meta">{stamp} — {entry.data.minutes} min read</p>
+      <Content />
+    </article>
+  </Screen>
+  <Keyboard />
+</Base>
+
+<style is:global>
+  .static-article {
+    position: absolute; inset: 0; overflow: auto;
+    padding: 8px 10px 20px;
+    scrollbar-width: thin; scrollbar-color: var(--phos-ghost) transparent;
+  }
+  .static-article .meta { font-size: 11px; color: var(--phos-dim); margin-bottom: 14px; }
+</style>

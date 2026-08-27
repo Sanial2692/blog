@@ -1,0 +1,19 @@
+---
+interface Props { left: string; lit: string; right: string; }
+const { left, lit, right } = Astro.props;
+---
+<div class="bar">
+  <span>{left} <span class="lit">{lit}</span></span>
+  <span>{right}</span>
+</div>
+
+<style>
+  .bar {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--phos-dim); text-transform: uppercase;
+    border-top: 1px solid var(--phos-ghost);
+    border-bottom: 1px solid var(--phos-ghost);
+    padding: 4px 6px;
+  }
+  .lit { color: var(--phos); text-shadow: var(--glow); }
+</style>

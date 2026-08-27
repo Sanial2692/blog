@@ -1,0 +1,93 @@
+---
+interface Props {
+  state?: string;
+  endHref?: string;
+  endLabel?: string;
+  /** Static pages have no shell script, so they get a printed command line. */
+  command?: string;
+}
+const { state = 'please select a file', endHref, endLabel = 'END. PROGRAM', command } = Astro.props;
+---
+<section class="screen">
+  <div class="screen-head">
+    <span>Central directory ... <span class="lit" id="head-state">{state}</span></span>
+    {endHref
+      ? <a href={endHref}>{endLabel}</a>
+      : <button type="button" id="end">{endLabel}</button>}
+  </div>
+
+  <div class="term" id="term" role="log" aria-live="polite">
+    {command && (
+      <div>
+        <span class="prompt">sanial-sh:sanial_root$</span><span class="cmd">cat {command}</span>
+      </div>
+    )}
+    {command && <div class="sys">reading ...</div>}
+  </div>
+
+  <div class="stage">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .screen {
+    position: relative;
+    flex: 1;              /* eat all the space between the two chrome bars */
+    min-height: 0;        /* ...but never push the page taller than the viewport */
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 10px; overflow: hidden;
+    border: 1px solid var(--phos); background: var(--panel);
+    box-shadow: inset 0 0 60px rgba(59, 255, 125, 0.06), 0 0 24px rgba(59, 255, 125, 0.07);
+  }
+  /* CRT texture */
+  .screen::before {
+    content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px);
+    mix-blend-mode: multiply;
+  }
+  .screen::after {
+    content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%);
+  }
+
+  .screen-head {
+    position: relative; z-index: 2; flex: 0 0 auto;
+    display: flex; justify-content: space-between; gap: 10px;
+    font-size: 13px; padding-bottom: 6px; border-bottom: 1px solid var(--phos-ghost);
+  }
+  .lit { color: var(--phos-hot); text-shadow: var(--glow); }
+  .screen-head button, .screen-head a {
+    background: none; border: none; padding: 0; font: inherit; letter-spacing: inherit;
+    color: var(--phos-dim); cursor: pointer; text-decoration: none;
+  }
+  .screen-head button:hover, .screen-head a:hover,
+  .screen-head button:focus-visible, .screen-head a:focus-visible {
+    color: var(--phos-hot); text-shadow: var(--glow);
+  }
+
+  /* Fixed height, not max-height: the log filling up must not move the stage. */
+  .term {
+    position: relative; z-index: 2;
+    flex: 0 0 var(--term-height); height: var(--term-height);
+    overflow: auto; padding: 6px 8px;
+    font-size: 12.5px; line-height: 1.55; color: var(--amber);
+    border-bottom: 1px dashed var(--phos-ghost);
+    scrollbar-width: thin; scrollbar-color: var(--phos-ghost) transparent;
+  }
+
+  .stage { position: relative; z-index: 2; flex: 1; min-height: 0; }
+</style>
+
+<!-- terminal line colours: written by the script, so they must be global -->
+<style is:global>
+  .term .sys { color: var(--phos-dim); }
+  .term .err { color: var(--red); }
+  .term .cmd { color: var(--phos-hot); text-shadow: var(--glow); }
+  .term .prompt { color: var(--phos-dim); margin-right: 6px; }
+  .term .caret {
+    display: inline-block; width: 8px; height: 14px; vertical-align: -2px;
+    background: var(--phos); box-shadow: var(--glow); animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>

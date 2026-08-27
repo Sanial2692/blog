@@ -1,0 +1,13 @@
+---
+// Two offset outlines: the back one reads as depth, like the ENCOM UI.
+---
+<svg viewBox="0 0 148 92" aria-hidden="true">
+  <path class="back" d="M8 8 H66 L76 21 H145 V89 H8 Z" />
+  <path class="front" d="M2 2 H60 L70 15 H139 V83 H2 Z" />
+</svg>
+
+<style>
+  svg { width: 100%; max-width: 112px; height: auto; display: block; }
+  .front { fill: none; stroke: var(--phos-ghost); stroke-width: 2.5; transition: stroke 0.18s, filter 0.18s; }
+  .back  { fill: none; stroke: var(--phos-ghost); stroke-width: 2; opacity: 0.5; transition: stroke 0.18s; }
+</style>

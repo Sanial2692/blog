@@ -1,8 +1,88 @@
 ---
-import Layout      from '../layouts/Layout.astro';
-import HeaderScene from '../components/HeaderScene.astro';
----
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Screen from '../components/Screen.astro';
+import FileGrid from '../components/FileGrid.astro';
+import Keyboard from '../components/Keyboard.astro';
+import PostIndex from '../components/PostIndex.astro';
 
-<Layout title="Blog">
-  <HeaderScene />
-</Layout>
+const sections = (await getCollection('sections')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+// Sections AND posts are rendered at build time. The shell only shows and
+// hides them, so every hop is instant and gets the same transition.
+const renderedSections = await Promise.all(
+  sections.map(async (s) => ({ entry: s, Content: (await render(s)).Content }))
+);
+const renderedPosts = await Promise.all(
+  posts.map(async (p) => ({ entry: p, Content: (await render(p)).Content }))
+);
+
+const stamp = (d: Date) =>
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+---
+<Base title="SANIAL">
+  <Screen>
+    <FileGrid sections={sections} />
+
+    {renderedSections.map(({ entry, Content }) => (
+      <article class="article prose" data-file={entry.data.command} data-href={`/${entry.id}`}>
+        <h1>{entry.data.command}</h1>
+        <p class="meta">{entry.data.meta}</p>
+        <Content />
+        {entry.data.list === 'posts' && <PostIndex />}
+      </article>
+    ))}
+
+    {renderedPosts.map(({ entry, Content }) => (
+      <article
+        class="article prose"
+        data-file={`posts/${entry.id}.md`}
+        data-href={`/posts/${entry.id}`}
+        data-parent="writing.log"
+      >
+        <a class="back-link" href="/writing" data-back>&lt; writing.log</a>
+        <h1>{entry.data.title}</h1>
+        <p class="meta">{stamp(entry.data.date)} — {entry.data.minutes} min read</p>
+        <Content />
+      </article>
+    ))}
+  </Screen>
+
+  <Keyboard />
+</Base>
+
+<script>
+  import '../scripts/terminal.ts';
+</script>
+
+<style is:global>
+  .article {
+    position: absolute; inset: 0; overflow: auto; padding: 4px 10px 20px;
+    opacity: 0; transform: scale(0.72); pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.42s cubic-bezier(0.2, 0.8, 0.25, 1);
+    scrollbar-width: thin; scrollbar-color: var(--phos-ghost) transparent;
+  }
+  .article.is-open { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .article .meta { font-size: 11px; color: var(--phos-dim); margin-bottom: 14px; }
+  .article .back-link {
+    display: inline-block; font-size: 11px; color: var(--phos-dim);
+    text-decoration: none; margin: 4px 0 2px;
+  }
+  .article .back-link:hover, .article .back-link:focus-visible {
+    color: var(--phos-hot); text-shadow: var(--glow);
+  }
+
+  /* line-by-line print-in */
+  .article.is-open > * { animation: print 0.26s ease both; }
+  .article.is-open > *:nth-child(1) { animation-delay: 0.02s; }
+  .article.is-open > *:nth-child(2) { animation-delay: 0.06s; }
+  .article.is-open > *:nth-child(3) { animation-delay: 0.10s; }
+  .article.is-open > *:nth-child(4) { animation-delay: 0.14s; }
+  .article.is-open > *:nth-child(5) { animation-delay: 0.18s; }
+  .article.is-open > *:nth-child(n + 6) { animation-delay: 0.22s; }
+  @keyframes print { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+</style>

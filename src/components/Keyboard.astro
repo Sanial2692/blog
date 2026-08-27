@@ -1,0 +1,50 @@
+---
+// data-k holds the character(s) a key produces, so the script can light the
+// right key while it types. Control keys use \e \b \t \n \c \s.
+const rows: [string, string][][] = [
+  [['\\e','ESC'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9'],['0','0'],['- _','_'],['\\b','BACK']],
+  [['\\t','TAB'],['q','Q'],['w','W'],['e','E'],['r','R'],['t','T'],['y','Y'],['u','U'],['i','I'],['o','O'],['p','P'],['( )','()']],
+  [['\\c','CAPS'],['a','A'],['s','S'],['d','D'],['f','F'],['g','G'],['h','H'],['j','J'],['k','K'],['l','L'],[';',';'],['\\n','ENTER']],
+  [['\\s','SHIFT'],['z','Z'],['x','X'],['c','C'],['v','V'],['b','B'],['n','N'],['m','M'],[',',','],['.','.'],['/','/'],['\\S','SHIFT']],
+];
+---
+<div class="keyboard" id="keyboard">
+  {rows.map((row) => (
+    <div class="krow">
+      {row.map(([k, label]) => (
+        <button class="key" type="button" data-k={k} tabindex="-1">{label}</button>
+      ))}
+    </div>
+  ))}
+  <button class="space" type="button" id="space" data-k=" " aria-label="space" tabindex="-1"></button>
+</div>
+
+<style>
+  .keyboard {
+    flex: 0 0 auto;               /* fixed block: the screen flexes, this does not */
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 14px 4px 6px; user-select: none;
+  }
+  .krow { display: flex; justify-content: center; gap: clamp(4px, 1.1vw, 14px); }
+  .key {
+    background: none; border: none; padding: 3px 2px; min-width: 1.2em; text-align: center;
+    font: inherit; font-size: clamp(10px, 1.7vw, 15px); letter-spacing: 0.1em;
+    color: var(--phos-dim); cursor: pointer; transition: color 0.1s, text-shadow 0.1s;
+  }
+  .key:hover { color: var(--phos); }
+  .space {
+    display: block; width: min(52%, 420px); height: 26px; margin: 8px auto 0;
+    background: none; border: 1px solid var(--phos-dim); cursor: pointer;
+    transition: box-shadow 0.1s, border-color 0.1s, background 0.1s;
+  }
+  @media (max-width: 520px) { .keyboard { padding-top: 8px; } }
+</style>
+
+<style is:global>
+  /* .hit is applied by the script */
+  .key.hit { color: var(--phos-hot); text-shadow: 0 0 8px var(--phos), 0 0 18px rgba(59,255,125,.5); }
+  .space.hit {
+    border-color: var(--phos-hot); background: rgba(59,255,125,.12);
+    box-shadow: 0 0 14px rgba(59,255,125,.45);
+  }
+</style>

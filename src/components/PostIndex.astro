@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const fmt = (d: Date) =>
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+---
+<ul class="index">
+  {posts.map((p) => (
+    <li>
+      <a href={`/posts/${p.id}`} data-open={`posts/${p.id}.md`}>
+        <span class="t">{p.data.title}</span>
+        <span class="d">{fmt(p.data.date)} — {p.data.minutes} min</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .index { list-style: none; margin: 12px 0 0; padding: 0; }
+  a {
+    display: block; padding: 8px 10px; margin-bottom: 6px;
+    border-left: 2px solid var(--phos-ghost); text-decoration: none; color: var(--amber);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  a:hover, a:focus-visible { border-left-color: var(--phos); background: rgba(59, 255, 125, 0.04); }
+  .t { display: block; font-size: 13px; color: var(--phos-hot); }
+  .d { font-size: 11px; color: var(--phos-dim); }
+</style>
